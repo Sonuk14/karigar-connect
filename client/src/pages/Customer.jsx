@@ -42,13 +42,13 @@ export function CategoryPage() {
       <div className="section-head">
         <div>
           <p className="eyebrow">{city}</p>
-          <h1>{category?.name || 'Karigar'}</h1>
+          <h1>{category?.name || 'Technician'}</h1>
           <p className="muted">{category?.description}</p>
         </div>
         {user?.role === 'customer' || !user ? (
-          <Link className="btn primary" to={bookPath()}>Is shehar ke sab ko request bhejo</Link>
+          <Link className="btn primary" to={bookPath()}>Send a request to all technicians in this city</Link>
         ) : (
-          <p className="notice">Booking customer account se hoti hai.</p>
+          <p className="notice">Bookings must be made from a customer account.</p>
         )}
       </div>
       <div className="filters">
@@ -61,7 +61,7 @@ export function CategoryPage() {
         </Field>
       </div>
       <Alert>{error}</Alert>
-      {people.length === 0 && <p className="muted">Is city mein verified karigar nahi mila. Dusra city try karein, jaise Delhi.</p>}
+      {people.length === 0 && <p className="muted">No verified technician found in this city. Try another city, such as Delhi.</p>}
       <div className="people">
         {people.map((person) => (
           <article className="person" key={person.id}>
@@ -70,15 +70,15 @@ export function CategoryPage() {
             </div>
             <div>
               <h2>{person.name}</h2>
-              <p>{person.area}, {person.city} · {person.experienceYears} saal</p>
+              <p>{person.area}, {person.city} · {person.experienceYears} years of experience</p>
               <p className="muted">{person.bio}</p>
-              <p><strong>{Number(person.ratingAvg).toFixed(1)} ★</strong> · {person.jobsCompleted} kaam · {person.isAvailable ? 'Available' : 'Busy'}</p>
+              <p><strong>{Number(person.ratingAvg).toFixed(1)} ★</strong> · {person.jobsCompleted} jobs · {person.isAvailable ? 'Available' : 'Busy'}</p>
             </div>
             <div className="person-side">
               <strong>{rupee(person.visitFee)}</strong>
               <span>visit fee</span>
               {(user?.role === 'customer' || !user) && (
-                <Link className="btn dark" to={bookPath(person.id)}>Inhe bulao</Link>
+                <Link className="btn dark" to={bookPath(person.id)}>Book this technician</Link>
               )}
             </div>
           </article>
@@ -129,7 +129,7 @@ export function Book() {
 
   function locate() {
     if (!navigator.geolocation) {
-      setError('Browser location support nahi karta');
+      setError('Location services are not supported by this browser.');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -138,7 +138,7 @@ export function Book() {
         latitude: position.coords.latitude.toFixed(6),
         longitude: position.coords.longitude.toFixed(6),
       })),
-      () => setError('Location nahi mil payi. Address khud likh sakte ho.'),
+      () => setError('Could not get your location. You can enter your address manually.'),
     );
   }
 
@@ -166,11 +166,11 @@ export function Book() {
 
   return (
     <section className="page narrow">
-      <h1>Service book karo</h1>
+      <h1>Book a service</h1>
       <p className="muted">
         {karigar
-          ? `${karigar.name} (${karigar.area}) ko seedha request jayegi.`
-          : 'Area match hone par wahi karigar, warna us city ki category ke sab verified karigar.'}
+          ? `Your request will go directly to ${karigar.name} (${karigar.area}).`
+          : 'We will notify technicians in your area, or all verified technicians in this category in your city if none match.'}
       </p>
       <form className="panel" onSubmit={submit}>
         <Alert>{error}</Alert>
@@ -187,39 +187,39 @@ export function Book() {
           <Field label="Area">
             <input value={form.area} placeholder="Dwarka" onChange={(event) => setForm({ ...form, area: event.target.value })} required />
           </Field>
-          <Field label="Kab aayein">
+          <Field label="Preferred arrival time">
             <input type="datetime-local" value={form.scheduledAt} onChange={(event) => setForm({ ...form, scheduledAt: event.target.value })} required />
           </Field>
         </div>
-        <Field label="Pura address">
+        <Field label="Full address">
           <textarea value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} required />
         </Field>
         <Field label="Landmark (optional)">
           <input value={form.landmark} onChange={(event) => setForm({ ...form, landmark: event.target.value })} />
         </Field>
-        <Field label="Kaam kya hai">
-          <textarea value={form.description} placeholder="Drawing room ka fan nahi chal raha" onChange={(event) => setForm({ ...form, description: event.target.value })} required />
+        <Field label="Describe the work needed">
+          <textarea value={form.description} placeholder="The ceiling fan in the living room is not working" onChange={(event) => setForm({ ...form, description: event.target.value })} required />
         </Field>
         <div className="row-actions">
-          <button className="btn ghost" type="button" onClick={locate}>Meri location lo</button>
-          {form.latitude && <span className="muted">Location save ho gayi</span>}
+          <button className="btn ghost" type="button" onClick={locate}>Use my location</button>
+          {form.latitude && <span className="muted">Location saved</span>}
         </div>
         <p className="eyebrow">Payment</p>
         <div className="pay-options">
           <button className={form.paymentMethod === 'online' ? 'pay-option on' : 'pay-option'} type="button" onClick={() => setForm({ ...form, paymentMethod: 'online' })}>
-            <strong>Online abhi</strong>
-            <span>Demo checkout. Payment ke baad notification jayegi.</span>
+            <strong>Pay online now</strong>
+            <span>Demo checkout. Technicians will be notified after payment.</span>
           </button>
           <button className={form.paymentMethod === 'cash' ? 'pay-option on' : 'pay-option'} type="button" onClick={() => setForm({ ...form, paymentMethod: 'cash' })}>
             <strong>Cash on service</strong>
-            <span>Karigar kaam karke visit fee lega.</span>
+            <span>The technician will collect the visit fee after completing the work.</span>
           </button>
         </div>
         <div className="total">
           <span>Visit fee</span>
           <strong>{rupee(selected?.visitFee || 0)}</strong>
         </div>
-        <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Book ho raha hai...' : 'Request bhejo'}</button>
+        <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Sending request...' : 'Send request'}</button>
       </form>
     </section>
   );
@@ -241,7 +241,7 @@ export function Checkout() {
     event.preventDefault();
     const digits = card.number.replace(/\s/g, '');
     if (!/^\d{16}$/.test(digits) || !/^\d{2}\/\d{2}$/.test(card.expiry) || !/^\d{3}$/.test(card.cvv) || card.name.trim().length < 2) {
-      setError('Demo card: 16 digit number, MM/YY aur 3 digit CVV dalen. Yeh server par save nahi hota.');
+      setError('For the demo, enter a 16-digit card number, MM/YY expiry, and 3-digit CVV. These details are not saved on the server.');
       return;
     }
     setBusy(true);
@@ -264,19 +264,19 @@ export function Checkout() {
   return (
     <section className="page narrow">
       <h1>Online payment</h1>
-      <p className="notice">Yeh demo checkout hai. Koi asli payment nahi hoti, aur card number server par nahi jata.</p>
+      <p className="notice">This is a demo checkout. No real payment is made, and your card number is not sent to the server.</p>
       {booking && (
         <form className="panel" onSubmit={pay}>
           <Alert>{error}</Alert>
           <p>{booking.categoryName} · {booking.area}, {booking.city}</p>
           <div className="total"><span>Visit fee</span><strong>{rupee(booking.visitFee)}</strong></div>
-          <Field label="Card par naam"><input value={card.name} onChange={(event) => setCard({ ...card, name: event.target.value })} /></Field>
+          <Field label="Name on card"><input value={card.name} onChange={(event) => setCard({ ...card, name: event.target.value })} /></Field>
           <Field label="Card number"><input inputMode="numeric" placeholder="4242 4242 4242 4242" value={card.number} onChange={(event) => setCard({ ...card, number: event.target.value })} /></Field>
           <div className="form-grid">
             <Field label="Expiry"><input placeholder="12/28" value={card.expiry} onChange={(event) => setCard({ ...card, expiry: event.target.value })} /></Field>
             <Field label="CVV"><input inputMode="numeric" placeholder="123" value={card.cvv} onChange={(event) => setCard({ ...card, cvv: event.target.value })} /></Field>
           </div>
-          <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Payment ho raha hai...' : `Pay ${rupee(booking.visitFee)}`}</button>
+          <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Processing payment...' : `Pay ${rupee(booking.visitFee)}`}</button>
         </form>
       )}
       {error && !booking && <Alert>{error}</Alert>}
@@ -295,9 +295,9 @@ export function MyBookings() {
 
   return (
     <section className="page">
-      <h1>Meri bookings</h1>
+      <h1>My bookings</h1>
       <Alert>{error}</Alert>
-      {bookings.length === 0 && <p className="muted">Abhi koi booking nahi.</p>}
+      {bookings.length === 0 && <p className="muted">You have no bookings yet.</p>}
       <div className="stack">
         {bookings.map((booking) => (
           <Link className="job" key={booking.id} to={`/bookings/${booking.id}`}>
@@ -335,7 +335,7 @@ export function BookingDetail() {
   useRefreshEvent('kc-booking-updated', load);
   useEffect(() => {
     const sent = params.get('sent');
-    if (sent != null) setInfo(`${sent} karigar ko notification chali gayi.`);
+    if (sent != null) setInfo(`Notifications sent to ${sent} technicians.`);
   }, [params]);
 
   async function run(path, options) {
@@ -370,40 +370,40 @@ export function BookingDetail() {
         {info && <p className="notice">{info}</p>}
         <div className="panel">
           <p>{booking.description}</p>
-          <p><strong>Kab:</strong> {when(booking.scheduledAt)}</p>
+          <p><strong>Scheduled for:</strong> {when(booking.scheduledAt)}</p>
           <p><strong>Area:</strong> {booking.area}, {booking.city}</p>
           {booking.address && <p><strong>Address:</strong> {booking.address}{booking.landmark ? `, ${booking.landmark}` : ''}</p>}
-          {mapQuery && <p><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noreferrer">Map par kholen</a></p>}
+          {mapQuery && <p><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noreferrer">Open in Maps</a></p>}
           <p><strong>Payment:</strong> {paymentLabel(booking)} · {rupee(booking.visitFee)}</p>
-          {booking.karigarName && <p><strong>Karigar:</strong> {booking.karigarName}{booking.karigarPhone ? ` · ${booking.karigarPhone}` : ''}</p>}
+          {booking.karigarName && <p><strong>Technician:</strong> {booking.karigarName}{booking.karigarPhone ? ` · ${booking.karigarPhone}` : ''}</p>}
           {booking.customerName && user?.role !== 'customer' && (
             <p><strong>Customer:</strong> {booking.customerName}{booking.customerPhone ? ` · ${booking.customerPhone}` : ''}</p>
           )}
-          {!booking.address && user?.role === 'karigar' && <p className="muted">Pura address accept karne ke baad dikhega.</p>}
+          {!booking.address && user?.role === 'karigar' && <p className="muted">The full address will be shown after you accept the request.</p>}
         </div>
       </div>
       <aside className="panel">
         <h2>Agla step</h2>
         {user?.role === 'customer' && booking.paymentMethod === 'online' && booking.paymentStatus === 'unpaid' && booking.status === 'pending' && (
-          <Link className="btn primary" to={`/checkout/${booking.id}`}>Online payment karo</Link>
+          <Link className="btn primary" to={`/checkout/${booking.id}`}>Pay online</Link>
         )}
         {user?.role === 'customer' && ['pending', 'accepted'].includes(booking.status) && (
           <button className="btn ghost" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/cancel`, { method: 'POST' })}>Cancel</button>
         )}
         {user?.role === 'karigar' && booking.status === 'pending' && (
-          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/accept`, { method: 'POST' })}>Accept karo</button>
+          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/accept`, { method: 'POST' })}>Accept request</button>
         )}
         {user?.role === 'karigar' && booking.status === 'accepted' && (
-          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'on_the_way' }) })}>Nikal gaya</button>
+          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'on_the_way' }) })}>On my way</button>
         )}
         {user?.role === 'karigar' && booking.status === 'on_the_way' && (
-          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'in_progress' }) })}>Kaam shuru</button>
+          <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'in_progress' }) })}>Start work</button>
         )}
         {user?.role === 'karigar' && booking.status === 'in_progress' && (
           <button className="btn primary" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) })}>Complete</button>
         )}
         {user?.role === 'karigar' && booking.status === 'completed' && booking.paymentMethod === 'cash' && booking.paymentStatus !== 'paid' && (
-          <button className="btn good" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/collect-cash`, { method: 'POST' })}>Cash collect ho gaya</button>
+          <button className="btn good" type="button" disabled={busy} onClick={() => run(`/api/bookings/${booking.id}/collect-cash`, { method: 'POST' })}>Mark cash as collected</button>
         )}
         {user?.role === 'customer' && booking.status === 'completed' && !booking.reviewRating && (
           <form onSubmit={(event) => { event.preventDefault(); run(`/api/bookings/${booking.id}/review`, { method: 'POST', body: JSON.stringify({ rating, comment }) }); }}>
@@ -415,7 +415,7 @@ export function BookingDetail() {
             <Field label="Comment">
               <textarea value={comment} onChange={(event) => setComment(event.target.value)} />
             </Field>
-            <button className="btn dark" type="submit" disabled={busy}>Review bhejo</button>
+            <button className="btn dark" type="submit" disabled={busy}>Submit review</button>
           </form>
         )}
         {booking.reviewRating && <p>{booking.reviewRating} ★ {booking.reviewComment}</p>}

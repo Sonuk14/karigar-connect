@@ -103,11 +103,11 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 
 INSERT IGNORE INTO categories (name, slug, description, visit_fee, icon) VALUES
-('Electrician', 'electrician', 'Wiring, fan, light, switch aur short-circuit', 299, 'bolt'),
-('Plumber', 'plumber', 'Leak, tap, pipe, drain aur tanki', 249, 'drop'),
-('Carpenter', 'carpenter', 'Furniture, darwaza, lock aur woodwork', 349, 'hammer'),
-('Painter', 'painter', 'Room paint, damp wall aur polish', 399, 'brush'),
-('AC repair', 'ac-repair', 'AC service, gas, cooling aur installation', 499, 'snow'),
-('Appliance repair', 'appliance-repair', 'Washing machine, fridge, mixer, RO', 349, 'appliance'),
-('Mason', 'mason', 'Tile, plaster, cement aur chhoti mistri', 399, 'mason'),
-('Cleaning', 'cleaning', 'Ghar, bathroom aur kitchen deep clean', 299, 'spark');
+('Electrician', 'electrician', 'Wiring, fans, lights, switches, and short circuits', 299, 'bolt'),
+('Plumber', 'plumber', 'Leaks, taps, pipes, drains, and water tanks', 249, 'drop'),
+('Carpenter', 'carpenter', 'Furniture, doors, locks, and woodwork', 349, 'hammer'),
+('Painter', 'painter', 'Interior painting, damp walls, and polishing', 399, 'brush'),
+('AC repair', 'ac-repair', 'AC servicing, gas refills, cooling repairs, and installation', 499, 'snow'),
+('Appliance repair', 'appliance-repair', 'Repairs for washing machines, refrigerators, mixers, and RO purifiers', 349, 'appliance'),
+('Mason', 'mason', 'Tiling, plastering, masonry, and cement work', 399, 'mason'),
+('Cleaning', 'cleaning', 'Deep cleaning for homes, bathrooms, and kitchens', 299, 'spark');

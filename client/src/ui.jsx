@@ -36,14 +36,14 @@ export function Alert({ children }) {
   return <div className="alert" role="alert">{children}</div>;
 }
 
-export function Loading({ label = 'Load ho raha hai...' }) {
+export function Loading({ label = 'Loading...' }) {
   return <p className="muted">{label}</p>;
 }
 
 const STEPS = ['pending', 'accepted', 'on_the_way', 'in_progress', 'completed'];
 
 export function Timeline({ status }) {
-  if (status === 'cancelled') return <p className="pill bad">Booking cancel ho gayi</p>;
+  if (status === 'cancelled') return <p className="pill bad">Booking cancelled</p>;
   const current = STEPS.indexOf(status);
   return (
     <ol className="timeline">

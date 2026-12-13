@@ -11,7 +11,7 @@ export async function api(path, options = {}) {
     window.dispatchEvent(new Event('kc-unauthorized'));
   }
   if (!response.ok) {
-    const error = new Error(data.error || 'Request fail ho gayi');
+    const error = new Error(data.error || 'Request failed');
     error.status = response.status;
     throw error;
   }
@@ -36,19 +36,19 @@ export function when(value) {
 }
 
 export const STATUS_LABEL = {
-  pending: 'Request gayi',
-  accepted: 'Accept ho gayi',
-  on_the_way: 'Karigar raaste mein',
-  in_progress: 'Kaam chal raha hai',
-  completed: 'Complete',
-  cancelled: 'Cancel',
+  pending: 'Request sent',
+  accepted: 'Accepted',
+  on_the_way: 'Technician on the way',
+  in_progress: 'Work in progress',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 };
 
 export function paymentLabel(booking) {
   if (booking.paymentStatus === 'refunded') return 'Demo refund';
   if (booking.paymentMethod === 'online' && booking.paymentStatus === 'paid') return 'Online paid';
   if (booking.paymentMethod === 'online') return 'Online payment pending';
-  if (booking.paymentStatus === 'paid') return 'Cash collect ho gaya';
+  if (booking.paymentStatus === 'paid') return 'Cash collected';
   return 'Cash on service';
 }
 

@@ -59,7 +59,7 @@ router.patch('/karigars/:userId', asyncHandler(async (req, res) => {
     'UPDATE karigar_profiles SET is_verified = ? WHERE user_id = ?',
     [isVerified ? 1 : 0, req.params.userId],
   );
-  if (!result.affectedRows) return bad(res, 'Karigar nahi mila', 404);
+  if (!result.affectedRows) return bad(res, 'Technician not found.', 404);
   res.json({ ok: true });
 }));
 
@@ -68,8 +68,8 @@ router.post('/categories', asyncHandler(async (req, res) => {
   const description = String(req.body.description || '').trim();
   const visitFee = Number(req.body.visitFee);
   const slug = slugify(req.body.slug || name);
-  if (name.length < 2 || !slug || description.length < 4) return bad(res, 'Name, slug aur description zaroori hai');
-  if (!Number.isFinite(visitFee) || visitFee < 0) return bad(res, 'Visit fee sahi nahi hai');
+  if (name.length < 2 || !slug || description.length < 4) return bad(res, 'Name, slug, and description are required.');
+  if (!Number.isFinite(visitFee) || visitFee < 0) return bad(res, 'Enter a valid visit fee.');
 
   try {
     const [result] = await pool.query(
@@ -78,7 +78,7 @@ router.post('/categories', asyncHandler(async (req, res) => {
     );
     res.status(201).json({ id: result.insertId, name, slug, description, visitFee: Math.round(visitFee), icon: 'spark' });
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') return bad(res, 'Is naam ki category pehle se hai', 409);
+    if (error.code === 'ER_DUP_ENTRY') return bad(res, 'A category with this name already exists.', 409);
     throw error;
   }
 }));

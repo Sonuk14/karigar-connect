@@ -69,18 +69,18 @@ export function KarigarDashboard() {
         <div>
           <p className="eyebrow">{profile.categoryName} · {profile.area}, {profile.city}</p>
           <h1>{user.name}</h1>
-          <p>{profile.isVerified ? 'Verified' : 'Verification pending'} · {Number(profile.ratingAvg).toFixed(1)} ★ · {profile.jobsCompleted} kaam</p>
+          <p>{profile.isVerified ? 'Verified' : 'Verification pending'} · {Number(profile.ratingAvg).toFixed(1)} ★ · {profile.jobsCompleted} jobs</p>
         </div>
         <button className={profile.isAvailable ? 'btn good' : 'btn ghost'} type="button" onClick={toggle}>
           {profile.isAvailable ? 'Available' : 'Unavailable'}
         </button>
       </div>
-      {!profile.isVerified && <p className="notice">Admin verify karne ke baad nayi requests aayengi. Demo: admin@karigar.test</p>}
+      {!profile.isVerified && <p className="notice">New requests will appear after an admin verifies your account. Demo: admin@karigar.test</p>}
       <Alert>{error}</Alert>
       <div className="split">
         <div>
-          <h2>Nayi requests</h2>
-          {available.length === 0 && <p className="muted">Abhi koi nayi request nahi.</p>}
+          <h2>New requests</h2>
+          {available.length === 0 && <p className="muted">No new requests yet.</p>}
           <div className="stack">
             {available.map((job) => (
               <article className="job" key={job.id}>
@@ -96,8 +96,8 @@ export function KarigarDashboard() {
               </article>
             ))}
           </div>
-          <h2>Mere kaam</h2>
-          {mine.length === 0 && <p className="muted">Abhi koi assigned kaam nahi.</p>}
+          <h2>My jobs</h2>
+          {mine.length === 0 && <p className="muted">You have no assigned jobs yet.</p>}
           <div className="stack">
             {mine.map((job) => (
               <Link className="job" key={job.id} to={`/bookings/${job.id}`}>
@@ -123,11 +123,11 @@ export function KarigarDashboard() {
             <Field label="Experience">
               <input type="number" min="0" value={profile.experienceYears} onChange={(event) => setProfile({ ...profile, experienceYears: Number(event.target.value) })} />
             </Field>
-            <Field label="Radius km">
+            <Field label="Service radius (km)">
               <input type="number" min="1" max="50" value={profile.serviceRadiusKm} onChange={(event) => setProfile({ ...profile, serviceRadiusKm: Number(event.target.value) })} />
             </Field>
           </div>
-          <button className="btn dark" type="submit" disabled={busy}>{busy ? 'Save ho raha hai...' : 'Profile save'}</button>
+          <button className="btn dark" type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save profile'}</button>
         </form>
       </div>
     </section>
@@ -174,16 +174,16 @@ export function AdminDashboard() {
         <>
           <div className="stats">
             <article><span>Customers</span><strong>{data.stats.customers}</strong></article>
-            <article><span>Karigar</span><strong>{data.stats.karigars}</strong></article>
-            <article><span>Verify pending</span><strong>{data.stats.pendingVerification}</strong></article>
+            <article><span>Technicians</span><strong>{data.stats.karigars}</strong></article>
+            <article><span>Verification pending</span><strong>{data.stats.pendingVerification}</strong></article>
             <article><span>Bookings</span><strong>{data.stats.bookings}</strong></article>
             <article><span>Collected</span><strong>{rupee(data.stats.collected)}</strong></article>
           </div>
-          <h2>Karigar</h2>
+          <h2>Technicians</h2>
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Naam</th><th>Category</th><th>Area</th><th>Status</th><th></th></tr>
+                <tr><th>Name</th><th>Category</th><th>Area</th><th>Status</th><th></th></tr>
               </thead>
               <tbody>
                 {data.karigars.map((person) => (
@@ -191,7 +191,7 @@ export function AdminDashboard() {
                     <td>{person.name}<br /><span className="muted">{person.phone}</span></td>
                     <td>{person.categoryName}</td>
                     <td>{person.area}, {person.city}</td>
-                    <td>{person.isVerified ? 'Verified' : 'Pending'} · {person.isAvailable ? 'Available' : 'Off'}</td>
+                    <td>{person.isVerified ? 'Verified' : 'Pending'} · {person.isAvailable ? 'Available' : 'Unavailable'}</td>
                     <td><button className="btn ghost" type="button" onClick={() => verify(person)}>{person.isVerified ? 'Unverify' : 'Verify'}</button></td>
                   </tr>
                 ))}
@@ -199,9 +199,9 @@ export function AdminDashboard() {
             </table>
           </div>
           <form className="panel category-form" onSubmit={addCategory}>
-            <h2>Nayi category</h2>
+            <h2>New category</h2>
             <div className="form-grid">
-              <Field label="Naam"><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required /></Field>
+              <Field label="Name"><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required /></Field>
               <Field label="Visit fee"><input type="number" min="0" value={form.visitFee} onChange={(event) => setForm({ ...form, visitFee: Number(event.target.value) })} /></Field>
               <Field label="Description"><input value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} required /></Field>
             </div>

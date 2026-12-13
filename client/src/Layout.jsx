@@ -53,8 +53,8 @@ export default function Layout() {
         </Link>
         <nav className="nav">
           <NavLink to="/" end>Home</NavLink>
-          {user?.role === 'customer' && <NavLink to="/bookings">Meri bookings</NavLink>}
-          {user?.role === 'karigar' && <NavLink to="/karigar">Mere kaam</NavLink>}
+          {user?.role === 'customer' && <NavLink to="/bookings">My bookings</NavLink>}
+          {user?.role === 'karigar' && <NavLink to="/karigar">My jobs</NavLink>}
           {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <div className="nav-end">
@@ -68,9 +68,9 @@ export default function Layout() {
                 <div className="dropdown">
                   <div className="dropdown-head">
                     <strong>Notifications</strong>
-                    {unread > 0 && <button type="button" onClick={readAll}>Sab padh liya</button>}
+                    {unread > 0 && <button type="button" onClick={readAll}>Mark all as read</button>}
                   </div>
-                  {notes.length === 0 && <p className="muted">Koi notification nahi.</p>}
+                  {notes.length === 0 && <p className="muted">No notifications yet.</p>}
                   {notes.map((note) => (
                     <button className={note.isRead ? 'note' : 'note unread'} type="button" key={note.id} onClick={() => openNote(note)}>
                       <strong>{note.title}</strong>
@@ -101,9 +101,9 @@ export default function Layout() {
       <footer className="footer">
         <div>
           <strong>KarigarConnect</strong>
-          <p>Local karigar, aapke address par. Visit fee booking ke time online ya kaam ke baad cash.</p>
+          <p>Local service professionals at your door. Pay the visit fee online when booking or in cash after the service.</p>
         </div>
-        <p>Demo payment asli card charge nahi karti. Mobile app is web ke baad aayegi.</p>
+        <p>Demo payments do not charge a real card. The mobile app is coming soon.</p>
       </footer>
       {toast && (
         <button className="toast" type="button" onClick={() => openNote(toast)}>

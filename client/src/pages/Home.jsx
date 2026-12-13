@@ -31,11 +31,11 @@ export default function Home() {
     <>
       <section className="hero">
         <div>
-          <p className="eyebrow">Flipkart jaisa marketplace, samaan nahi — karigar</p>
-          <h1>Ghar baithe karigar bulayein.</h1>
+          <p className="eyebrow">A marketplace for local services, not products</p>
+          <h1>Book a technician from home.</h1>
           <p className="lede">
-            Category chuno, location dalo. Us area ke available karigar ko notification jata hai.
-            Wo aapke address par aakar service deta hai.
+            Choose a category and enter your location. Available technicians in the area are notified
+            and visit your address to provide the service.
           </p>
           <form className="search" onSubmit={search}>
             <label>
@@ -51,23 +51,23 @@ export default function Home() {
                 {CITIES.map((name) => <option key={name} value={name} />)}
               </datalist>
             </label>
-            <button className="btn primary" type="submit">Karigar dekhein</button>
+            <button className="btn primary" type="submit">Find a technician</button>
           </form>
           <Alert>{error}</Alert>
         </div>
         <aside className="hero-card">
-          <p className="eyebrow">Abhi Dwarka mein</p>
-          <h2>Fan nahi chal raha</h2>
-          <p>Electrician · aaj shaam 5 baje</p>
-          <div className="ping">Suresh Kumar ko notification gayi</div>
-          <div className="ping soft">Online visit fee ₹299 · ya cash baad mein</div>
+          <p className="eyebrow">Serving Dwarka</p>
+          <h2>The fan is not working</h2>
+          <p>Electrician · Today at 5 PM</p>
+          <div className="ping">Suresh Kumar has been notified</div>
+          <div className="ping soft">₹299 visit fee online · or pay cash later</div>
         </aside>
       </section>
 
       <section className="section">
         <div className="section-head">
-          <h2>Category chuno</h2>
-          <p>{city} ke verified karigar</p>
+          <h2>Choose a category</h2>
+          <p>Verified technicians in {city}</p>
         </div>
         {categories.length === 0 && !error && <Loading />}
         <div className="cats">
@@ -83,14 +83,14 @@ export default function Home() {
       </section>
 
       <section className="section steps-wrap">
-        <h2>Kaise kaam karta hai</h2>
+        <h2>How it works</h2>
         <div className="steps">
-          <article><span>1</span><h3>Category aur location</h3><p>Kaun sa karigar chahiye, city aur area likho.</p></article>
-          <article><span>2</span><h3>Payment choose karo</h3><p>Booking ke time demo online payment, ya service ke baad cash.</p></article>
-          <article><span>3</span><h3>Notification</h3><p>Us area ke karigar ko request milti hai. Pehla accept karne wala kaam leta hai.</p></article>
-          <article><span>4</span><h3>Ghar par service</h3><p>Karigar aapke address par aata hai aur kaam complete karta hai.</p></article>
+          <article><span>1</span><h3>Choose a service and location</h3><p>Select the service you need, then enter your city and area.</p></article>
+          <article><span>2</span><h3>Choose a payment method</h3><p>Pay online at booking with our demo checkout, or pay cash after the service.</p></article>
+          <article><span>3</span><h3>Get matched</h3><p>Technicians in the area receive your request. The first to accept gets the job.</p></article>
+          <article><span>4</span><h3>Get service at home</h3><p>Your technician visits your address and completes the work.</p></article>
         </div>
-        {user?.role === 'karigar' && <p className="notice">Aap karigar ho. Naye kaam <Link to="/karigar">dashboard</Link> par aayenge.</p>}
+        {user?.role === 'karigar' && <p className="notice">You are a technician. New jobs will appear on your <Link to="/karigar">dashboard</Link>.</p>}
       </section>
     </>
   );

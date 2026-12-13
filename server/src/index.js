@@ -34,7 +34,7 @@ app.use('/api', catalogRoutes);
 app.use('/api', bookingRoutes);
 
 app.use('/api', (_req, res) => {
-  res.status(404).json({ error: 'Route nahi mili' });
+  res.status(404).json({ error: 'Route not found' });
 });
 
 const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
@@ -49,7 +49,7 @@ if (fs.existsSync(clientDist)) {
 app.use((error, _req, res, _next) => {
   console.error(error);
   if (error.code === 'ER_NO_SUCH_TABLE' || error.code === 'ER_BAD_DB_ERROR' || error.code === 'ECONNREFUSED') {
-    return res.status(500).json({ error: 'Database ready nahi hai. MySQL chalao, phir npm run setup.' });
+    return res.status(500).json({ error: 'Database is not ready. Start MySQL, then run npm run setup.' });
   }
   return res.status(500).json({ error: 'Server error' });
 });

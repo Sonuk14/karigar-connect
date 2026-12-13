@@ -21,7 +21,7 @@ async function notifyMatches(booking) {
   for (const person of matches) {
     await notifyUser(person.id, {
       bookingId: booking.id,
-      title: 'Nayi service request',
+      title: 'New service request',
       body: `${booking.categoryName} · ${who}. Visit fee ₹${booking.visitFee}.`,
     });
   }
@@ -44,22 +44,22 @@ router.post('/bookings', requireAuth, requireRole('customer'), asyncHandler(asyn
   if (scheduledAt.length === 16) scheduledAt = `${scheduledAt}:00`;
 
   if (!categoryId || !city || !area || address.length < 5) {
-    return bad(res, 'Category, city, area aur pura address zaroori hai');
+    return bad(res, 'Category, city, area, and a complete address are required.');
   }
-  if (description.length < 10) return bad(res, 'Kaam kam se kam 10 akshar mein likhein');
-  if (!['online', 'cash'].includes(paymentMethod)) return bad(res, 'Payment online ya cash honi chahiye');
-  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(scheduledAt)) return bad(res, 'Sahi date aur time chunein');
+  if (description.length < 10) return bad(res, 'The description must be at least 10 characters long.');
+  if (!['online', 'cash'].includes(paymentMethod)) return bad(res, 'Payment method must be online or cash.');
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(scheduledAt)) return bad(res, 'Please select a valid date and time.');
   if (new Date(scheduledAt.replace(' ', 'T')).getTime() < Date.now() - 60_000) {
-    return bad(res, 'Time future mein honi chahiye');
+    return bad(res, 'The scheduled time must be in the future.');
   }
 
   const [categories] = await pool.query('SELECT id, name, visit_fee FROM categories WHERE id = ?', [categoryId]);
-  if (!categories[0]) return bad(res, 'Category nahi mili');
+  if (!categories[0]) return bad(res, 'Category not found.');
 
   const draft = { categoryId, city, area, requestedKarigarId };
   const matches = await findMatchingKarigars(draft);
   if (!matches.length) {
-    return bad(res, 'Is area mein is category ka verified karigar available nahi mila. City ya area badal kar dekhein.');
+    return bad(res, 'No verified technician for this category is available in this area. Try another city or area.');
   }
 
   const paymentStatus = paymentMethod === 'cash' ? 'pay_on_service' : 'unpaid';
@@ -143,7 +143,7 @@ router.get('/bookings', requireAuth, asyncHandler(async (req, res) => {
 
 router.get('/bookings/:id', requireAuth, asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
+  if (!booking) return bad(res, 'Booking not found.', 404);
 
   if (req.user.role === 'admin' || booking.customerId === req.user.id || booking.karigarId === req.user.id) {
     return res.json({ booking });
@@ -160,31 +160,31 @@ router.get('/bookings/:id', requireAuth, asyncHandler(async (req, res) => {
     }
   }
 
-  if (booking.status === 'cancelled') return bad(res, 'Customer ne request cancel kar di', 410);
-  if (booking.karigarId) return bad(res, 'Yeh request kisi aur karigar ne le li hai', 409);
-  return bad(res, 'Yeh booking aap nahi dekh sakte', 403);
+  if (booking.status === 'cancelled') return bad(res, 'The customer cancelled this request.', 410);
+  if (booking.karigarId) return bad(res, 'Another technician has already accepted this request.', 409);
+  return bad(res, 'You cannot view this booking.', 403);
 }));
 
 router.post('/bookings/:id/accept', requireAuth, requireRole('karigar'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.status !== 'pending' || booking.karigarId) return bad(res, 'Yeh request pehle hi le li gayi hai', 409);
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.status !== 'pending' || booking.karigarId) return bad(res, 'This request has already been accepted.', 409);
   if (booking.paymentMethod === 'online' && booking.paymentStatus !== 'paid') {
-    return bad(res, 'Customer ka online payment abhi pending hai');
+    return bad(res, "The customer's online payment is still pending.");
   }
 
   const user = await getUserById(req.user.id);
   const profile = user?.profile;
-  if (!profile?.isVerified) return bad(res, 'Admin verification ke baad aap kaam le sakte hain', 403);
-  if (!profile.isAvailable) return bad(res, 'Aap abhi available nahi hain', 403);
-  if (profile.categoryId !== booking.categoryId) return bad(res, 'Yeh aapki category nahi hai', 403);
+  if (!profile?.isVerified) return bad(res, 'You can accept jobs after an admin verifies your account.', 403);
+  if (!profile.isAvailable) return bad(res, 'You are currently unavailable.', 403);
+  if (profile.categoryId !== booking.categoryId) return bad(res, 'This request is not in your service category.', 403);
   if (profile.city.trim().toLowerCase() !== booking.city.trim().toLowerCase()) {
-    return bad(res, 'Yeh aapke city ki request nahi hai', 403);
+    return bad(res, 'This request is not in your city.', 403);
   }
 
   const peers = await listCityPeers(profile.categoryId, profile.city);
   if (!peers.some((peer) => peer.id === req.user.id) || !visibleToKarigar(peers, req.user.id, booking)) {
-    return bad(res, 'Yeh request aapke area ke liye nahi hai', 403);
+    return bad(res, 'This request is outside your service area.', 403);
   }
 
   const [updated] = await pool.query(
@@ -192,13 +192,13 @@ router.post('/bookings/:id/accept', requireAuth, requireRole('karigar'), asyncHa
      WHERE id = ? AND status = 'pending' AND karigar_id IS NULL`,
     [req.user.id, booking.id],
   );
-  if (!updated.affectedRows) return bad(res, 'Yeh request pehle hi le li gayi hai', 409);
+  if (!updated.affectedRows) return bad(res, 'This request has already been accepted.', 409);
 
   const next = await loadBooking(booking.id);
   await notifyUser(next.customerId, {
     bookingId: next.id,
-    title: 'Karigar ne accept kar liya',
-    body: `${user.name} aapke address par aayenge.`,
+    title: 'A technician accepted your request',
+    body: `${user.name} will visit your address.`,
   });
   emitBookingUpdated(next);
   res.json({ booking: next });
@@ -206,11 +206,11 @@ router.post('/bookings/:id/accept', requireAuth, requireRole('karigar'), asyncHa
 
 router.patch('/bookings/:id/status', requireAuth, requireRole('karigar'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.karigarId !== req.user.id) return bad(res, 'Yeh aapka kaam nahi hai', 403);
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.karigarId !== req.user.id) return bad(res, 'This booking is not assigned to you.', 403);
 
   const allowed = { accepted: 'on_the_way', on_the_way: 'in_progress', in_progress: 'completed' };
-  if (allowed[booking.status] !== req.body.status) return bad(res, 'Yeh status ab set nahi ho sakta');
+  if (allowed[booking.status] !== req.body.status) return bad(res, 'This status cannot be set now.');
 
   await pool.query('UPDATE bookings SET status = ? WHERE id = ?', [req.body.status, booking.id]);
   if (req.body.status === 'completed') {
@@ -219,9 +219,9 @@ router.patch('/bookings/:id/status', requireAuth, requireRole('karigar'), asyncH
 
   const user = await getUserById(req.user.id);
   const copy = {
-    on_the_way: ['Karigar nikal gaye', `${user.name} aapke location ki taraf aa rahe hain.`],
-    in_progress: ['Kaam shuru', `${user.name} ne kaam shuru kar diya hai.`],
-    completed: ['Kaam complete', `${user.name} ne service complete mark ki hai.`],
+    on_the_way: ['Technician is on the way', `${user.name} is on the way to your location.`],
+    in_progress: ['Work started', `${user.name} has started the job.`],
+    completed: ['Work completed', `${user.name} marked the service as complete.`],
   };
   const [title, body] = copy[req.body.status];
   await notifyUser(booking.customerId, { bookingId: booking.id, title, body });
@@ -232,9 +232,9 @@ router.patch('/bookings/:id/status', requireAuth, requireRole('karigar'), asyncH
 
 router.post('/bookings/:id/cancel', requireAuth, requireRole('customer'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.customerId !== req.user.id) return bad(res, 'Yeh aapki booking nahi hai', 403);
-  if (!['pending', 'accepted'].includes(booking.status)) return bad(res, 'Ab yeh booking cancel nahi ho sakti');
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.customerId !== req.user.id) return bad(res, 'This booking does not belong to you.', 403);
+  if (!['pending', 'accepted'].includes(booking.status)) return bad(res, 'This booking can no longer be cancelled.');
 
   const connection = await pool.getConnection();
   try {
@@ -262,8 +262,8 @@ router.post('/bookings/:id/cancel', requireAuth, requireRole('customer'), asyncH
   for (const row of noted) {
     await notifyUser(row.user_id, {
       bookingId: booking.id,
-      title: 'Request cancel ho gayi',
-      body: 'Customer ne yeh service request cancel kar di.',
+      title: 'Request cancelled',
+      body: 'The customer cancelled this service request.',
     });
   }
   const next = await loadBooking(booking.id);
@@ -273,10 +273,10 @@ router.post('/bookings/:id/cancel', requireAuth, requireRole('customer'), asyncH
 
 router.post('/bookings/:id/collect-cash', requireAuth, requireRole('karigar'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.karigarId !== req.user.id) return bad(res, 'Yeh aapka kaam nahi hai', 403);
-  if (booking.paymentMethod !== 'cash') return bad(res, 'Yeh online payment booking hai');
-  if (booking.status !== 'completed') return bad(res, 'Pehle kaam complete mark karein');
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.karigarId !== req.user.id) return bad(res, 'This booking is not assigned to you.', 403);
+  if (booking.paymentMethod !== 'cash') return bad(res, 'This booking uses online payment.');
+  if (booking.status !== 'completed') return bad(res, 'Mark the job as complete first.');
   if (booking.paymentStatus === 'paid') return res.json({ booking });
 
   const connection = await pool.getConnection();
@@ -297,8 +297,8 @@ router.post('/bookings/:id/collect-cash', requireAuth, requireRole('karigar'), a
 
   await notifyUser(booking.customerId, {
     bookingId: booking.id,
-    title: 'Cash collect ho gaya',
-    body: `₹${booking.visitFee} cash payment mark ho gayi hai.`,
+    title: 'Cash payment collected',
+    body: `The cash payment of ₹${booking.visitFee} has been marked as collected.`,
   });
   const next = await loadBooking(booking.id);
   emitBookingUpdated(next);
@@ -307,12 +307,12 @@ router.post('/bookings/:id/collect-cash', requireAuth, requireRole('karigar'), a
 
 router.post('/bookings/:id/review', requireAuth, requireRole('customer'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.params.id);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.customerId !== req.user.id) return bad(res, 'Yeh aapki booking nahi hai', 403);
-  if (booking.status !== 'completed' || !booking.karigarId) return bad(res, 'Review complete kaam par diya ja sakta hai');
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.customerId !== req.user.id) return bad(res, 'This booking does not belong to you.', 403);
+  if (booking.status !== 'completed' || !booking.karigarId) return bad(res, 'You can review a job only after it is complete.');
   const rating = Number(req.body.rating);
   const comment = String(req.body.comment || '').trim();
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return bad(res, 'Rating 1 se 5 ke beech honi chahiye');
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return bad(res, 'Rating must be between 1 and 5.');
 
   try {
     await pool.query(
@@ -320,7 +320,7 @@ router.post('/bookings/:id/review', requireAuth, requireRole('customer'), asyncH
       [booking.id, req.user.id, booking.karigarId, rating, comment || null],
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') return bad(res, 'Review pehle se diya ja chuka hai', 409);
+    if (error.code === 'ER_DUP_ENTRY') return bad(res, 'A review has already been submitted.', 409);
     throw error;
   }
 
@@ -335,13 +335,13 @@ router.post('/bookings/:id/review', requireAuth, requireRole('customer'), asyncH
 
 router.post('/payments/demo', requireAuth, requireRole('customer'), asyncHandler(async (req, res) => {
   const booking = await loadBooking(req.body.bookingId);
-  if (!booking) return bad(res, 'Booking nahi mili', 404);
-  if (booking.customerId !== req.user.id) return bad(res, 'Yeh aapki booking nahi hai', 403);
-  if (booking.paymentMethod !== 'online') return bad(res, 'Yeh cash booking hai');
+  if (!booking) return bad(res, 'Booking not found.', 404);
+  if (booking.customerId !== req.user.id) return bad(res, 'This booking does not belong to you.', 403);
+  if (booking.paymentMethod !== 'online') return bad(res, 'This is a cash booking.');
   if (booking.paymentStatus === 'paid') {
     return res.json({ booking, notifiedCount: 0, alreadyPaid: true });
   }
-  if (booking.status === 'cancelled') return bad(res, 'Cancel booking par payment nahi ho sakta');
+  if (booking.status === 'cancelled') return bad(res, 'Payment cannot be made for a cancelled booking.');
 
   const reference = `DEMO-${Date.now()}`;
   const connection = await pool.getConnection();
@@ -354,7 +354,7 @@ router.post('/payments/demo', requireAuth, requireRole('customer'), asyncHandler
     );
     if (!updated.affectedRows) {
       await connection.rollback();
-      return bad(res, 'Payment complete nahi ho sakta', 409);
+      return bad(res, 'Payment could not be completed.', 409);
     }
     await connection.query(
       `INSERT INTO payments (booking_id, amount, method, status, transaction_ref) VALUES (?, ?, 'online', 'success', ?)`,

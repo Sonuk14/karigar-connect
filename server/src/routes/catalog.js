@@ -70,7 +70,7 @@ router.get('/karigars/:id', asyncHandler(async (req, res) => {
      WHERE u.id = ?`,
     [req.params.id],
   );
-  if (!rows[0]) return bad(res, 'Karigar nahi mila', 404);
+  if (!rows[0]) return bad(res, 'Technician not found.', 404);
   const person = camel(rows[0]);
   res.json({
     ...person,
@@ -113,13 +113,13 @@ router.post('/notifications/read-all', requireAuth, asyncHandler(async (req, res
 
 router.get('/karigar/me', requireAuth, asyncHandler(async (req, res) => {
   const user = await getUserById(req.user.id);
-  if (!user || user.role !== 'karigar') return bad(res, 'Karigar profile nahi mili', 404);
+  if (!user || user.role !== 'karigar') return bad(res, 'Technician profile not found.', 404);
   res.json(user);
 }));
 
 router.patch('/karigar/me', requireAuth, asyncHandler(async (req, res) => {
   const user = await getUserById(req.user.id);
-  if (!user || user.role !== 'karigar' || !user.profile) return bad(res, 'Karigar profile nahi mili', 404);
+  if (!user || user.role !== 'karigar' || !user.profile) return bad(res, 'Technician profile not found.', 404);
 
   const city = String(req.body.city ?? user.profile.city).trim();
   const area = String(req.body.area ?? user.profile.area).trim();
@@ -131,7 +131,7 @@ router.patch('/karigar/me', requireAuth, asyncHandler(async (req, res) => {
   const latitude = req.body.latitude === '' || req.body.latitude == null ? user.profile.latitude : Number(req.body.latitude);
   const longitude = req.body.longitude === '' || req.body.longitude == null ? user.profile.longitude : Number(req.body.longitude);
 
-  if (!city || !area || !address) return bad(res, 'City, area aur address zaroori hai');
+  if (!city || !area || !address) return bad(res, 'City, area, and address are required.');
 
   await pool.query(
     `UPDATE karigar_profiles

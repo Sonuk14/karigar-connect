@@ -21,8 +21,8 @@ export async function listCityPeers(categoryId, city) {
   return rows.map((row) => ({ id: row.id, area: row.area }));
 }
 
-// Area match wins when at least one karigar covers that locality.
-// Otherwise every verified karigar in the city can take the job.
+// Area matches take priority when at least one technician serves that locality.
+// Otherwise, any verified technician in the city can accept the job.
 export function visibleToKarigar(peers, karigarId, booking) {
   const requestedId = Number(booking.requestedKarigarId || 0);
   if (requestedId && requestedId !== Number(karigarId)) return false;

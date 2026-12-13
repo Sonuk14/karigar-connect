@@ -4,18 +4,18 @@ import { bad } from './util.js';
 export function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) return bad(res, 'Login zaroori hai', 401);
+  if (!token) return bad(res, 'Please log in', 401);
   try {
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     return next();
   } catch {
-    return bad(res, 'Session khatam ho gayi. Dubara login karein', 401);
+    return bad(res, 'Your session has expired. Please log in again.', 401);
   }
 }
 
 export function requireRole(...roles) {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) return bad(res, 'Aapko yeh permission nahi hai', 403);
+    if (!roles.includes(req.user.role)) return bad(res, 'You do not have permission to do this.', 403);
     return next();
   };
 }
