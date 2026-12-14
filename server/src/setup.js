@@ -2,7 +2,7 @@ import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
-import { pool } from './db.js';
+import { allowPublicKeyRetrieval, dbHost, pool } from './db.js';
 
 dotenv.config();
 
@@ -71,10 +71,11 @@ const legacyNotificationCopy = [
 
 async function main() {
   const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || '127.0.0.1',
+    host: dbHost,
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
+    allowPublicKeyRetrieval,
     multipleStatements: true,
   });
 
